@@ -3,11 +3,20 @@
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { cache } from "react";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+// Use gemini-1.5-pro (stable version)
+const model = genAI.getGenerativeModel({ 
+  model: "gemini-1.5-pro",
+  generationConfig: {
+    temperature: 0.7,
+    maxOutputTokens: 2048,
+  }
+});
 
-export const generateAIInsights = async (industry) => {
+// Cache the AI insights generation for better performance
+export const generateAIInsights = cache(async (industry) => {
   const prompt = `
           Analyze the current state of the ${industry} industry and provide insights in ONLY the following JSON format without any additional notes or explanations:
           {
@@ -28,15 +37,30 @@ export const generateAIInsights = async (industry) => {
           Include at least 5 skills and trends.
         `;
 
-  const result = await model.generateContent(prompt);
-  const response = result.response;
-  const text = response.text();
-  const cleanedText = text.replace(/```(?:json)?\n?/g, "").trim();
+  try {
+    const result = await model.generateContent(prompt);
+    const response = result.response;
+    const text = response.text();
+    const cleanedText = text.replace(/```(?:json)?\n?/g, "").trim();
 
-  return JSON.parse(cleanedText);
-};
+    return JSON.parse(cleanedText);
+  } catch (error) {
+    console.error('Error generating AI insights:', error);
+    // Return fallback data if AI fails
+    return {
+      salaryRanges: [],
+      growthRate: 0,
+      demandLevel: "Medium",
+      topSkills: [],
+      marketOutlook: "Neutral",
+      keyTrends: [],
+      recommendedSkills: []
+    };
+  }
+});
 
-export async function getIndustryInsights() {
+// Cache the industry insights fetch with React cache
+export const getIndustryInsights = cache(async () => {
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
 
@@ -45,17 +69,30 @@ export async function getIndustryInsights() {
     include: {
       industryInsight: true,
     },
+    // Add caching hint for Prisma
+    cacheStrategy: {
+      ttl: 60, // Cache for 60 seconds
+    },
   });
 
   if (!user) throw new Error("User not found");
 
-  // If no insights exist, generate them
-  if (!user.industryInsight) {
+  // If no insights exist or insights are outdated, generate them
+  const shouldUpdate = !user.industryInsight || 
+    (user.industryInsight.nextUpdate && new Date() > new Date(user.industryInsight.nextUpdate));
+
+  if (shouldUpdate) {
     const insights = await generateAIInsights(user.industry);
 
-    const industryInsight = await db.industryInsight.create({
-      data: {
+    const industryInsight = await db.industryInsight.upsert({
+      where: { userId: user.id },
+      create: {
+        userId: user.id,
         industry: user.industry,
+        ...insights,
+        nextUpdate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+      },
+      update: {
         ...insights,
         nextUpdate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       },
@@ -65,4 +102,5 @@ export async function getIndustryInsights() {
   }
 
   return user.industryInsight;
-}
+});
+

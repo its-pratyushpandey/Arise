@@ -20,43 +20,24 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { motion, AnimatePresence } from "framer-motion";
-import gsap from "gsap";
-
-// Parallax background effect with GSAP floating particles
-import { useLayoutEffect } from "react";
+// Parallax background effect with CSS animations instead of GSAP
 function ParallaxBg() {
   const particleCount = 8;
   const [particles, setParticles] = useState([]);
 
   useEffect(() => {
     // Only run on client
-    const arr = Array.from({ length: particleCount }).map(() => ({
+    const arr = Array.from({ length: particleCount }).map((_, i) => ({
       width: 60 + Math.random() * 80,
       height: 60 + Math.random() * 80,
       background: `rgba(59,130,246,${0.08 + Math.random() * 0.12})`,
       top: Math.random() * 80,
       left: Math.random() * 80,
+      animationDelay: `${i * 0.7}s`,
+      animationDuration: `${8 + Math.random() * 8}s`
     }));
     setParticles(arr);
   }, []);
-
-  useLayoutEffect(() => {
-    if (typeof window !== "undefined" && window.gsap) {
-      gsap.utils.toArray('.gsap-particle').forEach((el, i) => {
-        gsap.to(el, {
-          y: `random(-40,40)`,
-          x: `random(-40,40)`,
-          scale: `random(0.8,1.2)`,
-          opacity: `random(0.2,0.5)`,
-          duration: gsap.utils.random(8, 16),
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          delay: i * 0.7
-        });
-      });
-    }
-  }, [particles]);
 
   return (
     <div className="absolute inset-0 -z-10 overflow-hidden">
@@ -70,14 +51,16 @@ function ParallaxBg() {
       {particles.map((p, i) => (
         <div
           key={i}
-          className="gsap-particle absolute rounded-full blur-2xl pointer-events-none"
+          className="absolute rounded-full blur-2xl pointer-events-none animate-float"
           style={{
             width: `${p.width}px`,
             height: `${p.height}px`,
             background: p.background,
             top: `${p.top}%`,
             left: `${p.left}%`,
-            zIndex: -1
+            zIndex: -1,
+            animationDelay: p.animationDelay,
+            animationDuration: p.animationDuration
           }}
         />
       ))}
@@ -260,24 +243,18 @@ const ReadmeGenerator = () => {
 
   useEffect(() => {
     if (showPreview && previewRef.current) {
-      gsap.fromTo(
-        previewRef.current,
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" }
-      );
+      previewRef.current.classList.add('animate-fadeInUp');
     }
   }, [showPreview]);
 
-  // Animate skill select/deselect
+  // Animate skill select/deselect with CSS classes
   useEffect(() => {
     form.skillIcons.forEach(skill => {
       if (skillRefs.current[skill]) {
-        gsap.fromTo(
-          skillRefs.current[skill],
-          { scale: 0.85, boxShadow: "0 0 0 0 rgba(59,130,246,0.08)" },
-          { scale: 1.08, boxShadow: "0 4px 16px rgba(59,130,246,0.18)", duration: 0.3, ease: "power2.out" }
-        );
-        gsap.to(skillRefs.current[skill], { scale: 1, boxShadow: "0 0 0 0 rgba(59,130,246,0.08)", delay: 0.3, duration: 0.2 });
+        skillRefs.current[skill].classList.add('skill-selected-animation');
+        setTimeout(() => {
+          skillRefs.current[skill]?.classList.remove('skill-selected-animation');
+        }, 500);
       }
     });
   }, [form.skillIcons]);

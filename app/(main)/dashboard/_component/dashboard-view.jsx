@@ -27,14 +27,12 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import ATSChecker from "@/components/ATSChecker/ATSChecker";
-import PortfolioGeneratorDashboard from "./portfolio-generator-dashboard";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 
 const DashboardView = ({ insights }) => {
   const [atsOpen, setAtsOpen] = useState(false);
-  const [portfolioOpen, setPortfolioOpen] = useState(false);
   // Defensive: handle missing or undefined insights
   if (!insights || !insights.salaryRanges) {
     return (
@@ -273,19 +271,8 @@ const DashboardView = ({ insights }) => {
           </CardContent>
         </Card>
       </div>
-
-      <Dialog open={portfolioOpen} onOpenChange={setPortfolioOpen}>
-        <DialogContent className="max-w-5xl w-full p-0 bg-[#112240] border-[#64ffda] z-[9999]">
-          <DialogHeader>
-            <DialogTitle className="text-[#64ffda] text-2xl">Portfolio Generator</DialogTitle>
-          </DialogHeader>
-          <div className="p-4">
-            <PortfolioGeneratorDashboard />
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
-}
+};
 
 export default DashboardView;

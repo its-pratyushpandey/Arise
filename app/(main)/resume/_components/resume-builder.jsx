@@ -1,20 +1,22 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import ClassicTemplate from "./templates/classic-template";
-import ModernTemplate from "./templates/modern-template";
-import ElegantTemplate from "./templates/elegant-template";
-import MinimalTemplate from "./templates/minimal-template";
-import ProfessionalTemplate from "./templates/professional-template";
-import ATSTemplate from "./templates/ats-template";
-import CreativeTemplate from "./templates/creative-template";
-import ExecutiveTemplate from "./templates/executive-template";
-import ModernATSTemplate from "./templates/modern-ats-template";
-import SimpleTemplate from "./templates/simple-template";
-import CorporateTemplate from "./templates/corporate-template";
-import FunctionalTemplate from "./templates/functional-template";
-import InfographicTemplate from "./templates/infographic-template";
-import TimelineTemplate from "./templates/timeline-template";
+import { useState, useEffect, lazy, Suspense } from "react";
+
+// Lazy load all resume templates for better performance
+const ClassicTemplate = lazy(() => import("./templates/classic-template"));
+const ModernTemplate = lazy(() => import("./templates/modern-template"));
+const ElegantTemplate = lazy(() => import("./templates/elegant-template"));
+const MinimalTemplate = lazy(() => import("./templates/minimal-template"));
+const ProfessionalTemplate = lazy(() => import("./templates/professional-template"));
+const ATSTemplate = lazy(() => import("./templates/ats-template"));
+const CreativeTemplate = lazy(() => import("./templates/creative-template"));
+const ExecutiveTemplate = lazy(() => import("./templates/executive-template"));
+const ModernATSTemplate = lazy(() => import("./templates/modern-ats-template"));
+const SimpleTemplate = lazy(() => import("./templates/simple-template"));
+const CorporateTemplate = lazy(() => import("./templates/corporate-template"));
+const FunctionalTemplate = lazy(() => import("./templates/functional-template"));
+const InfographicTemplate = lazy(() => import("./templates/infographic-template"));
+const TimelineTemplate = lazy(() => import("./templates/timeline-template"));
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -26,7 +28,8 @@ import {
   Save,
 } from "lucide-react";
 import { toast } from "sonner";
-import MDEditor from "@uiw/react-md-editor";
+// Lazy load heavy dependencies
+const MDEditor = lazy(() => import("@uiw/react-md-editor"));
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -435,24 +438,11 @@ export default function ResumeBuilder({ initialContent }) {
           )}
           {/* Template Preview */}
           <div className="border rounded-lg bg-white p-4 overflow-x-auto min-h-[600px]">
-            {template === "classic" && <ClassicTemplate data={formValues} user={user} />}
-            {template === "modern" && <ModernTemplate data={formValues} user={user} />}
-            {template === "elegant" && <ElegantTemplate data={formValues} user={user} />}
-            {template === "minimal" && <MinimalTemplate data={formValues} user={user} />}
-            {template === "professional" && <ProfessionalTemplate data={formValues} user={user} />}
-            {template === "ats" && <ATSTemplate data={formValues} user={user} />}
-            {template === "creative" && <CreativeTemplate data={formValues} user={user} />}
-            {template === "executive" && <ExecutiveTemplate data={formValues} user={user} />}
-            {template === "modern-ats" && <ModernATSTemplate data={formValues} user={user} />}
-            {template === "simple" && <SimpleTemplate data={formValues} user={user} />}
-            {template === "corporate" && <CorporateTemplate data={formValues} user={user} />}
-            {template === "functional" && <FunctionalTemplate data={formValues} user={user} />}
-            {template === "infographic" && <InfographicTemplate data={formValues} user={user} />}
-            {template === "timeline" && <TimelineTemplate data={formValues} user={user} />}
-          </div>
-          {/* PDF Export uses selected template */}
-          <div className="hidden">
-            <div id="resume-pdf">
+            <Suspense fallback={
+              <div className="flex items-center justify-center h-96">
+                <div className="loading-skeleton w-full h-full rounded-lg"></div>
+              </div>
+            }>
               {template === "classic" && <ClassicTemplate data={formValues} user={user} />}
               {template === "modern" && <ModernTemplate data={formValues} user={user} />}
               {template === "elegant" && <ElegantTemplate data={formValues} user={user} />}
@@ -467,6 +457,27 @@ export default function ResumeBuilder({ initialContent }) {
               {template === "functional" && <FunctionalTemplate data={formValues} user={user} />}
               {template === "infographic" && <InfographicTemplate data={formValues} user={user} />}
               {template === "timeline" && <TimelineTemplate data={formValues} user={user} />}
+            </Suspense>
+          </div>
+          {/* PDF Export uses selected template */}
+          <div className="hidden">
+            <div id="resume-pdf">
+              <Suspense fallback={<div>Loading PDF template...</div>}>
+                {template === "classic" && <ClassicTemplate data={formValues} user={user} />}
+                {template === "modern" && <ModernTemplate data={formValues} user={user} />}
+                {template === "elegant" && <ElegantTemplate data={formValues} user={user} />}
+                {template === "minimal" && <MinimalTemplate data={formValues} user={user} />}
+                {template === "professional" && <ProfessionalTemplate data={formValues} user={user} />}
+                {template === "ats" && <ATSTemplate data={formValues} user={user} />}
+                {template === "creative" && <CreativeTemplate data={formValues} user={user} />}
+                {template === "executive" && <ExecutiveTemplate data={formValues} user={user} />}
+                {template === "modern-ats" && <ModernATSTemplate data={formValues} user={user} />}
+                {template === "simple" && <SimpleTemplate data={formValues} user={user} />}
+                {template === "corporate" && <CorporateTemplate data={formValues} user={user} />}
+                {template === "functional" && <FunctionalTemplate data={formValues} user={user} />}
+                {template === "infographic" && <InfographicTemplate data={formValues} user={user} />}
+                {template === "timeline" && <TimelineTemplate data={formValues} user={user} />}
+              </Suspense>
             </div>
           </div>
         </TabsContent>

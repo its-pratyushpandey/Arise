@@ -2,7 +2,6 @@ import { getIndustryInsights } from "@/actions/dashboard";
 import DashboardView from "./_component/dashboard-view";
 import { getUserOnboardingStatus } from "@/actions/user";
 import { redirect } from "next/navigation";
-import PortfolioGeneratorDashboard from "./_component/portfolio-generator-dashboard";
 
 export default async function DashboardPage() {
   const { isOnboarded } = await getUserOnboardingStatus();

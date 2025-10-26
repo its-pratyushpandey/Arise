@@ -1,16 +1,12 @@
 import React, { useRef, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import gsap from "gsap";
-
 export default function BenchmarkChart({ score, roleMedian, topCandidates }) {
   const ringRef = useRef();
   useEffect(() => {
     if (ringRef.current) {
-      gsap.fromTo(
-        ringRef.current,
-        { strokeDashoffset: 440 },
-        { strokeDashoffset: 440 - (score / 100) * 440, duration: 1.2, ease: "power2.out" }
-      );
+      const targetOffset = 440 - (score / 100) * 440;
+      ringRef.current.style.strokeDashoffset = targetOffset;
+      ringRef.current.classList.add('animate-progress-ring');
     }
   }, [score]);
 
